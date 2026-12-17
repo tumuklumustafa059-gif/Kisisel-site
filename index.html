@@ -226,12 +226,21 @@ ul, ol { margin: 0; padding: 0; }
 /* Frekans şeridi: logaritmik eksen, 1 MHz – 10 GHz */
 .spektrum { margin: .5rem 0 0; padding-top: 1.25rem; border-top: 1px dashed var(--cizgi); }
 .spektrum figcaption { font-size: .875rem; color: var(--soluk); margin-bottom: .9rem; }
-.spk { position: relative; height: 7rem; }
+.spk { position: relative; height: 12rem; }
 .bant {
-  position: absolute; left: var(--bas); width: var(--gen); bottom: 2rem; height: 2.4rem;
+  position: absolute; left: var(--bas); width: var(--gen); min-width: 3px; bottom: 2rem; height: 2.4rem;
   background: var(--bakir-zemin); border-top: 2px solid var(--bakir);
 }
 .bant-etiket { position: absolute; bottom: calc(100% + .35rem); left: 0; white-space: nowrap; display: grid; gap: .05rem; }
+/* Dar ve yakın bantların etiketleri üst üste binmesin diye yukarı satırlara alınır;
+   ince bir çizgi etiketi banda bağlar. "sag" sınıfı etiketi bandın sağ kenarına hizalar. */
+.bant.sag .bant-etiket { left: auto; right: 0; text-align: right; }
+.bant[data-satir="2"] .bant-etiket { bottom: calc(100% + 2.9rem); }
+.bant[data-satir="3"] .bant-etiket { bottom: calc(100% + 5.45rem); }
+.bant[data-satir]::after { content: ""; position: absolute; bottom: 100%; left: 0; width: 1px; background: var(--bakir); opacity: .55; }
+.bant.sag[data-satir]::after { left: auto; right: 0; }
+.bant[data-satir="2"]::after { height: 2.65rem; }
+.bant[data-satir="3"]::after { height: 5.2rem; }
 .bant-etiket b { font: 600 .875rem/1.2 var(--yazi-baslik); color: var(--bakir); }
 .bant-etiket span { font-size: .8125rem; line-height: 1.2; color: var(--soluk); font-variant-numeric: tabular-nums; }
 .eksen { position: absolute; left: 0; right: 0; bottom: 2rem; height: 1px; background: var(--soluk); opacity: .6; }
@@ -401,8 +410,14 @@ ul, ol { margin: 0; padding: 0; }
         <div class="bant" style="--bas: 11.93%; --gen: 23.86%;">
           <p class="bant-etiket"><b>DRM alıcı</b><span>3–27 MHz, kısa dalga</span></p>
         </div>
-        <div class="bant" style="--bas: 67.47%; --gen: 21.13%;">
-          <p class="bant-etiket"><b>Vivaldi anten</b><span>0,5–3,5 GHz</span></p>
+        <div class="bant" style="--bas: 67.47%; --gen: 19.45%;">
+          <p class="bant-etiket"><b>Vivaldi anten</b><span>0,5–3 GHz</span></p>
+        </div>
+        <div class="bant sag" data-satir="2" style="--bas: 87.96%; --gen: 1.53%;">
+          <p class="bant-etiket"><b>LNA</b><span>3,3–3,8 GHz</span></p>
+        </div>
+        <div class="bant sag" data-satir="3" style="--bas: 94.27%; --gen: 0.88%;">
+          <p class="bant-etiket"><b>RF link</b><span>6 GHz, 10 km LOS</span></p>
         </div>
         <div class="eksen" aria-hidden="true"></div>
         <div aria-hidden="true">
@@ -422,7 +437,7 @@ ul, ol { margin: 0; padding: 0; }
     <div class="hakkimda">
       <div class="metin">
         <p>İstanbul Teknik Üniversitesi Elektronik ve Haberleşme Mühendisliği bölümünde son sınıftayım ve Mayıs 2027'de mezun olmayı planlıyorum. Çalışmalarım RF ve anten tasarımı, FPGA ile sayısal tasarım ve kablosuz haberleşme sistemleri üzerine yoğunlaşıyor.</p>
-        <p>Bitirme projemde bir takım arkadaşımla birlikte CML Micro DRM1000 tabanlı, düşük maliyetli bir kısa dalga DRM alıcısı geliştiriyoruz; projenin her aşamasında yer alıyorum. Bu dönem ayrıca ns-3 ile 5G NR handover optimizasyonu, bir mikrodalga link tasarımı ve 3,5 GHz'de bir düşük gürültülü yükselteç (LNA) tasarımı üzerinde çalışıyorum.</p>
+        <p>Bitirme projemde bir takım arkadaşımla birlikte CML Micro DRM1000 tabanlı, düşük maliyetli bir kısa dalga DRM alıcısı geliştiriyoruz; projenin her aşamasında yer alıyorum. Bu dönem ders projelerinde 3,5 GHz'de bir düşük gürültülü yükselteç (LNA), 10 km'lik bir LOS radyolink ve ns-3 ile 5G NR handover optimizasyonu üzerinde çalıştım.</p>
         <p>TÜBİTAK BİLGEM-TÜTEL'de FPGA üzerinde sayısal tasarım stajı yaptım. Enerjisa'nın SPARK Genç Yetenek Programı'nda ise röle koordinasyonunu otomatikleştiren bir yazılım geliştiren ekipte yer aldım.</p>
         <p>Öğrendiklerimi gerçek ürünlerde uygulayabileceğim, deneyimli mühendislerle çalışabileceğim bir uzun dönem staj; mezuniyetimin ardından da RF/mikrodalga ve sinyal işleme alanında tam zamanlı bir pozisyon arıyorum.</p>
       </div>
@@ -454,7 +469,7 @@ ul, ol { margin: 0; padding: 0; }
               <p class="yer">Gebze, Kocaeli</p>
               <ul class="maddeler">
                 <li>Verilog ile FIFO, toplayıcı, sayaç ve UART modüllerini tasarladım; Vivado ve Quartus'ta sentezleyip DE1-SoC FPGA kartında test ettim.</li>
-                <li>RTL tasarım, sentez ve kart üzerinde doğrulamadan oluşan FPGA tasarım akışını görev isterlerine göre uçtan uca uyguladım.</li>
+                <li>RTL tasarım, sentez ve kart üzerinde doğrulama akışını uçtan uca uyguladım.</li>
               </ul>
             </div>
           </li>
@@ -465,7 +480,7 @@ ul, ol { margin: 0; padding: 0; }
               <p class="yer">SPARK Genç Yetenek Programı, Adana</p>
               <ul class="maddeler">
                 <li>Elle yapıldığında yoğun iş gücü gerektiren röle koordinasyonunu saniyeler içinde otomatik yapan yazılımı geliştiren proje ekibinde çalıştım.</li>
-                <li>Farklı bölümlerden ekip arkadaşlarıma devre teorisi ve veri yapıları konularında destek verdim; dağıtım sistemleri ve koruma koordinasyonu üzerine saha bilgisi edindim.</li>
+                <li>Koruma kavramlarını (ters zamanlı eğriler, TMS, seçicilik) yazılım geliştiren ekip arkadaşlarıma aktardım; dağıtım sistemleri ve koruma koordinasyonu üzerine saha bilgisi edindim.</li>
               </ul>
             </div>
           </li>
@@ -482,7 +497,9 @@ ul, ol { margin: 0; padding: 0; }
               <p class="yer">İstanbul Teknik Üniversitesi</p>
               <ul class="maddeler">
                 <li>Genel not ortalaması: 3.00 / 4.00</li>
+                <li>Sabancı Vakfı bursiyeri</li>
                 <li>Bitirme projesi: DRM1000 tabanlı kısa dalga DRM alıcı</li>
+                <li>İlgili dersler: Mikrodalga Mühendisliği, Antenler, Elektromanyetik Teori I–II, Sayısal İşaret İşleme, Aktif Mikrodalga Devreleri, Mikrodalga ve RF Haberleşmesi, Sayısal Filtreler ve Sistemler</li>
               </ul>
             </div>
           </li>
@@ -490,10 +507,11 @@ ul, ol { margin: 0; padding: 0; }
 
         <h3 class="alt-baslik">Teknik beceriler</h3>
         <dl class="beceriler">
-          <div><dt>RF ve anten</dt><dd>CST Studio Suite, LTspice, MATLAB; LNA tasarımı, mikroşerit empedans uydurma</dd></div>
+          <div><dt>RF ve anten</dt><dd>CST Studio Suite, MATLAB, LTspice; UWB anten, LNA tasarımı, mikroşerit empedans uydurma</dd></div>
           <div><dt>Sayısal tasarım</dt><dd>Verilog, Vivado, Quartus, DE1-SoC FPGA</dd></div>
-          <div><dt>Haberleşme ve simülasyon</dt><dd>ns-3 (5G-LENA), MATLAB</dd></div>
-          <div><dt>Programlama</dt><dd>C++, Python</dd></div>
+          <div><dt>Laboratuvar</dt><dd>Cadet eğitim setinde devre kurulumu, osiloskop ile ölçüm</dd></div>
+          <div><dt>Haberleşme ve simülasyon</dt><dd>ns-3 (5G-LENA)</dd></div>
+          <div><dt>Programlama</dt><dd>Python</dd></div>
         </dl>
       </div>
     </div>
@@ -509,17 +527,17 @@ ul, ol { margin: 0; padding: 0; }
           <h3>Kısa dalga DRM alıcı</h3>
           <p class="proje-ust"><span class="durum">Devam ediyor</span>Bitirme projesi, 2026–2027</p>
           <div class="metin">
-            <p>Kısa dalga bandındaki Digital Radio Mondiale (DRM) yayınlarını, acil durum yayınları dahil, düşük maliyetle alabilen kompakt bir alıcı geliştiriyoruz. Alıcının çekirdeği CML Micro DRM1000 modülü: sinyal bu modülde çözülüyor, çözülen metin mesajları OLED ekranda gösteriliyor.</p>
-            <p>Projenin tüm aşamalarında takım arkadaşımla birlikte çalışıyorum: RF ön uç, algoritma simülasyonu, gömülü yazılım, PCB, test ve raporlama. Şu an RF ön uç aşamasındayız; DRM1000'in HF girişinin önüne 3–27 MHz bandını geçiren preselektör filtresini LTspice'ta tasarladım.</p>
+            <p>Afet ve acil durumlar için kısa dalga bandındaki (DRM30, 3–30 MHz) Digital Radio Mondiale yayınlarını düşük maliyetle alabilen kompakt bir alıcı geliştiriyoruz. Alıcının çekirdeği CML Micro DRM1000 modülü: sinyal bu modülde çözülüyor, çözülen metin mesajları OLED ekranda gösteriliyor.</p>
+            <p>Projenin her aşamasında takım arkadaşımla birlikte yer alıyorum. Şimdiye kadar DRM1000'in HF girişinin önüne 3–27 MHz bandını geçiren preselektör filtresini LTspice'ta tasarladım ve alıcının teleskopik kırbaç antenini CST Studio Suite'te simüle ettim. Bileşen siparişi verildi; bahar döneminde devre önce delikli pertinakste kurulacak.</p>
           </div>
           <ul class="etiketler" aria-label="Kullanılanlar">
-            <li>CML Micro DRM1000</li><li>LTspice</li><li>Preselektör filtre</li><li>HF / kısa dalga</li><li>OLED ekran</li>
+            <li>CML Micro DRM1000</li><li>LTspice</li><li>CST Studio Suite</li><li>Preselektör filtre</li><li>Kırbaç anten</li><li>HF / kısa dalga</li><li>OLED ekran</li>
           </ul>
         </div>
         <div class="proje-ana-sag">
           <p class="kucuk-baslik" id="yol-haritasi">Yol haritası</p>
           <ol class="adimlar" aria-labelledby="yol-haritasi">
-            <li class="su-an" aria-current="step">RF ön uç</li>
+            <li class="su-an" aria-current="step">RF ön uç ve anten</li>
             <li>Algoritma simülasyonu</li>
             <li>Gömülü yazılım</li>
             <li>PCB</li>
@@ -531,9 +549,9 @@ ul, ol { margin: 0; padding: 0; }
 
       <article class="proje" id="lna-3-5ghz">
         <h3>3,5 GHz düşük gürültülü yükselteç (LNA)</h3>
-        <p class="proje-ust"><span class="durum">Devam ediyor</span>EHB 451E Active Microwave Circuits</p>
+        <p class="proje-ust"><span class="durum bitti">Tamamlandı</span>EHB 451E Aktif Mikrodalga Devreleri, Güz 2026, 2 kişilik ekip</p>
         <div class="metin">
-          <p>3,3–3,8 GHz bandı için ATF-54143 transistörlü, tek katlı, mikroşerit eşleştirmeli bir LNA tasarımı. Transistör 3,5 GHz'de koşullu kararlı olduğu için devreye kararlılık ağı eklendi; eşleştirme hatları MATLAB'da optimize edildi.</p>
+          <p>3,3–3,8 GHz bandı için ATF-54143 pHEMT transistörlü, RO4350B üzerinde tek katlı, mikroşerit eşleştirmeli bir LNA'yı datasheet S-parametrelerinden yola çıkarak tasarladık. Transistör 3,5 GHz'de koşullu kararlı olduğu için devreye kararlılık ağı eklendi; eşleştirme hatları MATLAB'da optimize edildi.</p>
           <p><strong>Simülasyon sonuçları:</strong> bant içinde 0,75–0,88 dB gürültü sayısı, 13,6–14,5 dB kazanç, S11 ≤ −11 dB, S22 ≤ −12 dB ve 0,1–18 GHz arasında koşulsuz kararlılık. Devre üretilmedi, sonuçlar simülasyona dayanıyor.</p>
         </div>
         <ul class="etiketler" aria-label="Kullanılanlar">
@@ -541,36 +559,39 @@ ul, ol { margin: 0; padding: 0; }
         </ul>
       </article>
 
-      <article class="proje" id="5g-handover">
-        <h3>5G NR handover optimizasyonu</h3>
-        <p class="proje-ust"><span class="durum">Devam ediyor</span>EHB 415E Data Communications, grup projesi</p>
-        <div class="metin">
-          <p>Yüksek hızlı araç senaryolarında 5G NR'deki hareketlilik kaynaklı handover mekanizmalarını inceliyoruz: A3 olayı, Time-to-Trigger (TTT) ve histerezis parametrelerinin ping-pong handover, handover hatası ve veri hızı üzerindeki etkisi. Hıza duyarlı, uyarlanabilir bir handover mantığı geliştiriyoruz.</p>
-        </div>
-        <ul class="etiketler" aria-label="Kullanılanlar">
-          <li>ns-3</li><li>5G-LENA</li><li>5G NR</li><li>C++</li>
-        </ul>
-      </article>
-
       <article class="proje" id="rf-link">
-        <h3>Mikrodalga RF link tasarımı</h3>
-        <p class="proje-ust"><span class="durum">Devam ediyor</span>EHB 473 Mikrodalga ve RF Haberleşmesi</p>
+        <h3>RF link tasarımı: Osmaniye–Zorkun radyolinki</h3>
+        <p class="proje-ust"><span class="durum bitti">Tamamlandı</span>EHB 473 Mikrodalga ve RF Haberleşmesi, Güz 2026, 2 kişilik ekip</p>
         <div class="metin">
-          <p>Görüş hattı (LOS) bir mikrodalga link için link bütçesi analizi ve sistem tasarımı: serbest uzay yol kaybı, Fresnel bölgesi açıklığı ve sönümleme payı hesapları.</p>
+          <p>Osmaniye ile Zorkun arasında 10 km'lik bir görüş hattı (LOS) radyolinkini tasarladık: kule yükseklikleri, 6 GHz frekans planı ve link bütçesi.</p>
+          <p><strong>Sonuç:</strong> 4 kanal çiftinde 1024QAM ile 640 Mb/s kapasite. Uzay diversitesiyle %99,999 kullanılabilirlik hedefini sağladık; anten çapı, verici gücü ve diversite arasındaki ödünleşimi analiz ettik.</p>
         </div>
         <ul class="etiketler" aria-label="Kullanılanlar">
-          <li>Link bütçesi</li><li>MATLAB</li>
+          <li>Link bütçesi</li><li>6 GHz</li><li>1024QAM</li><li>Uzay diversitesi</li>
         </ul>
       </article>
 
       <article class="proje" id="vivaldi-anten">
-        <h3>Medikal görüntüleme için Vivaldi anten</h3>
-        <p class="proje-ust"><span class="durum bitti">Tamamlandı</span>Ders projesi</p>
+        <h3>Medikal görüntüleme için antipodal Vivaldi anten</h3>
+        <p class="proje-ust"><span class="durum bitti">Tamamlandı</span>EHB 456E Antenler, Bahar 2026, 5 kişilik ekip</p>
         <div class="metin">
-          <p>Medikal görüntüleme uygulaması için 0,5–3,5 GHz bandında çalışan, 18×18 cm boyutlarında geniş bantlı bir Vivaldi anten tasarladım ve CST Studio Suite'te simüle ettim.</p>
+          <p>Rogers RO3010 üzerinde 0,5–3 GHz (6:1) bandında çalışan antipodal Vivaldi anteni CST Studio Suite'te tamamen parametrik bir modelle tasarladık; açıklık, besleme ve toprak geometrisini parametrik taramalarla optimize ettik.</p>
+          <p><strong>Simülasyon sonuçları:</strong> 300 × 300 mm açıklıkla bant boyunca S11 &lt; −10 dB, 3 GHz'te 7,06 dBi tepe kazanç.</p>
         </div>
         <ul class="etiketler" aria-label="Kullanılanlar">
-          <li>CST Studio Suite</li><li>Geniş bant anten</li><li>0,5–3,5 GHz</li>
+          <li>CST Studio Suite</li><li>UWB anten</li><li>RO3010</li><li>Parametrik tarama</li>
+        </ul>
+      </article>
+
+      <article class="proje" id="5g-handover">
+        <h3>5G NR handover optimizasyonu</h3>
+        <p class="proje-ust"><span class="durum bitti">Tamamlandı</span>EHB 415E Veri Haberleşmesi, Güz 2026, 4 kişilik ekip</p>
+        <div class="metin">
+          <p>A3 olayında Time-to-Trigger (TTT) ve histerezis parametrelerinin handover performansına etkisini ns-3 ve 5G-LENA ile 70 koşuluk bir taramayla inceledik. Simülasyon ortamını kurdum ve RRC ölçümlerini doğruladım.</p>
+          <p><strong>Önerilen ayar:</strong> TTT 128 ms, 1,5 dB histerezis. Bu ayarda ortalama gecikme en düşük (35,3 ms) ve ping-pong handover yok.</p>
+        </div>
+        <ul class="etiketler" aria-label="Kullanılanlar">
+          <li>ns-3</li><li>5G-LENA</li><li>5G NR</li><li>A3 olayı</li>
         </ul>
       </article>
 
@@ -586,8 +607,8 @@ ul, ol { margin: 0; padding: 0; }
     <h3>Bu dönem, Güz 2026</h3>
     <ul class="ders-listesi su-an-dersler">
       <li><span class="kod">EHB 415E</span><span>Data Communications</span><span class="ders-not">Dönem projesi: ns-3 ile 5G NR handover optimizasyonu</span></li>
-      <li class="rf"><span class="kod">EHB 451E</span><span>Active Microwave Circuits</span><span class="ders-not">Mikrodalga yükselteç tasarım projesi</span></li>
-      <li class="rf"><span class="kod">EHB 473</span><span>Mikrodalga ve RF Haberleşmesi</span><span class="ders-not">Görüş hattı mikrodalga link tasarımı</span></li>
+      <li class="rf"><span class="kod">EHB 451E</span><span>Active Microwave Circuits</span><span class="ders-not">Dönem projesi: 3,5 GHz LNA tasarımı</span></li>
+      <li class="rf"><span class="kod">EHB 473</span><span>Mikrodalga ve RF Haberleşmesi</span><span class="ders-not">Dönem projesi: 10 km LOS radyolink tasarımı</span></li>
       <li><span class="kod">EHB 433E</span><span>Digital Filters and Systems</span><span class="ders-not">MATLAB ile Gibbs olayı ve FIR filtre tasarımı</span></li>
       <li><span class="kod">EHB 311E</span><span>Introduction to Electronics Laboratory</span></li>
       <li><span class="kod">ATA 121</span><span>Atatürk İlkeleri ve İnkılap Tarihi I</span></li>
